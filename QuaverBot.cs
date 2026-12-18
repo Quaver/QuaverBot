@@ -23,8 +23,13 @@ public class QuaverBot
         {
             LogLevel = LogSeverity.Debug,
             MessageCacheSize = 1024,
-            GatewayIntents = GatewayIntents.AllUnprivileged | GatewayIntents.MessageContent | GatewayIntents.GuildMembers
+            GatewayIntents = GatewayIntents.AllUnprivileged,
         };
+
+        if (Config.UsePriviligedIntents)
+        {
+            clientConfig.GatewayIntents |= GatewayIntents.MessageContent | GatewayIntents.GuildMembers;
+        }
 
         Client = new DiscordSocketClient(clientConfig);
         Client.Log += Logger.Log;

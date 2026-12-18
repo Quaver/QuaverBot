@@ -18,6 +18,7 @@ public struct BotConfig
     public ulong[] ModRoles;
     public CleanConfig Clean;
     public LogConfig Log;
+    public bool UsePriviligedIntents;
 
     public static BotConfig Default => new BotConfig
     {
@@ -38,6 +39,7 @@ public struct BotConfig
             CacheAttachments = true,
             MaxCacheSize = 1024 * 1024 * 1024, // 1 GiB
         },
+        UsePriviligedIntents = true,
     };
 }
 

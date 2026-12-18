@@ -12,6 +12,22 @@ using QuaverBot.Database;
 
 namespace QuaverBot.Modules;
 
+public class Macro_ : InteractionModuleBase<SocketInteractionContext>
+{
+    [SlashCommand("macro", "paste a macro")]
+    public async Task MacroAsync([Autocomplete(typeof(MacroNameAutocomplete))] string name)
+    {
+        Macro? macro = DatabaseManager.Connection?.Find<Macro>(name);
+        if (macro == null)
+        {
+            await RespondAsync($"Macro {name} does not exist", ephemeral: true);
+            return;
+        }
+
+        await RespondAsync(macro.Content);
+    }
+}
+
 [Group("macros", "Manage macros")]
 public class Macros : InteractionModuleBase<SocketInteractionContext>
 {
@@ -81,21 +97,21 @@ public class Macros : InteractionModuleBase<SocketInteractionContext>
         return macro?.Content;
     }
 
-    public class MacroNameAutocomplete : AutocompleteHandler
+}
+public class MacroNameAutocomplete : AutocompleteHandler
+{
+    public override Task<AutocompletionResult> GenerateSuggestionsAsync(IInteractionContext context, IAutocompleteInteraction autocompleteInteraction, IParameterInfo parameter, IServiceProvider services)
     {
-        public override Task<AutocompletionResult> GenerateSuggestionsAsync(IInteractionContext context, IAutocompleteInteraction autocompleteInteraction, IParameterInfo parameter, IServiceProvider services)
+        var macros = DatabaseManager.Connection?.Table<Macro>().Select(m => m.Name).Where(s => s.StartsWith((string)autocompleteInteraction.Data.Current.Value)).ToList();
+        if (macros == null) return Task.FromResult(AutocompletionResult.FromError(InteractionCommandError.Unsuccessful, "No macros found"));
+
+        List<AutocompleteResult> results = new();
+        foreach (string macro in macros)
         {
-            var macros = DatabaseManager.Connection?.Table<Macro>().Select(m => m.Name).Where(s => s.StartsWith((string)autocompleteInteraction.Data.Current.Value)).ToList();
-            if (macros == null) return Task.FromResult(AutocompletionResult.FromError(InteractionCommandError.Unsuccessful, "No macros found"));
-
-            List<AutocompleteResult> results = new();
-            foreach (string macro in macros)
-            {
-                results.Add(new AutocompleteResult(macro, macro));
-            }
-
-            return Task.FromResult(AutocompletionResult.FromSuccess(results.Take(25)));
-
+            results.Add(new AutocompleteResult(macro, macro));
         }
+
+        return Task.FromResult(AutocompletionResult.FromSuccess(results.Take(25)));
+
     }
 }
